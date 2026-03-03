@@ -1,4 +1,6 @@
 using DemoBank.Core.Models;
+using DemoBank.Core.Services;
+using NSubstitute;
 
 namespace DemoBank.Test.Models
 {
@@ -47,6 +49,22 @@ namespace DemoBank.Test.Models
 
             //Assert
             Assert.Equal(expected, account.Balance);
+        }
+
+        [Fact]
+        public void Withdraw_MoreThan500_SendsAlert()
+        {
+            //Arrange
+            IAlertService mockAlert = Substitute.For<IAlertService>();
+            BankAccount account = new BankAccount(mockAlert);
+            account.Deposit(1000);
+
+            //Act
+            account.Withdraw(600);
+
+            //Assert
+            Assert.Equal(400, account.Balance);
+            mockAlert.Received(1).NotifySuspiciousActivity(Arg.Is<string>(message => message.Contains("600")));
         }
     }
 }
